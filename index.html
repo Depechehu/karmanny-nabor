@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карманный набор — пароли, даты, конвертер, проценты, заметки</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --glow-1: rgba(91, 140, 255, .26);
+    --glow-2: rgba(139, 92, 246, .22);
+    --surface: #121829;
+    --surface-2: #182036;
+    --surface-3: #212c48;
+    --text: #eef2ff;
+    --muted: #95a2c2;
+    --line: #2a3554;
+    --input-bg: #0d1322;
+    --accent: #5b8cff;
+    --accent-2: #8b5cf6;
+    --accent-soft: rgba(91, 140, 255, .14);
+    --ok: #34d399;
+    --ok-bg: rgba(52, 211, 153, .12);
+    --warn: #fbbf24;
+    --warn-bg: rgba(251, 191, 36, .12);
+    --fail: #f87171;
+    --fail-bg: rgba(248, 113, 113, .12);
+    --radius: 16px;
+    --shadow: 0 24px 60px rgba(0, 0, 0, .45);
+    color-scheme: dark;
+  }
+  html[data-theme="light"] {
+    --bg: #eef2fb;
+    --glow-1: rgba(91, 140, 255, .18);
+    --glow-2: rgba(139, 92, 246, .14);
+    --surface: #ffffff;
+    --surface-2: #f5f7fd;
+    --surface-3: #e9eef9;
+    --text: #141a2b;
+    --muted: #5f6b86;
+    --line: #dde3ef;
+    --input-bg: #ffffff;
+    --accent-soft: rgba(91, 140, 255, .1);
+    --shadow: 0 24px 60px rgba(30, 40, 90, .14);
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 520px at 6% -10%, var(--glow-1), transparent 60%),
+      radial-gradient(900px 520px at 100% 0%, var(--glow-2), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .app { max-width: 1080px; margin: 0 auto; padding: 26px 20px 56px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo {
+    width: 46px; height: 46px; flex: none; border-radius: 13px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center; font-weight: 800; font-size: 17px; color: #fff;
+    box-shadow: 0 10px 26px rgba(91, 140, 255, .45);
+  }
+  .brand h1 { margin: 0; font-size: 1.42rem; line-height: 1.15; letter-spacing: -.01em; }
+  .brand p { margin: 3px 0 0; color: var(--muted); font-size: .88rem; }
+  .theme-btn {
+    font: inherit; font-size: .85rem; border-radius: 10px; padding: 8px 14px; cursor: pointer;
+    background: var(--surface); color: var(--text); border: 1px solid var(--line);
+  }
+  .theme-btn:hover { background: var(--surface-2); }
+
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .tab {
+    display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: .9rem; font-weight: 600;
+    color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 9px 14px; cursor: pointer; transition: transform .1s ease, border-color .12s ease, background .12s ease;
+  }
+  .tab svg { width: 16px; height: 16px; flex: none; }
+  .tab:hover { color: var(--text); border-color: var(--accent); transform: translateY(-1px); }
+  .tab[aria-selected="true"] {
+    color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 10px 22px rgba(91, 140, 255, .32);
+  }
+  .tab:focus-visible { outline: 3px solid rgba(91, 140, 255, .45); outline-offset: 2px; }
+
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px; box-shadow: var(--shadow); }
+  .panel[hidden] { display: none; }
+  .panel > h2 { margin: 0 0 4px; font-size: 1.15rem; }
+  .panel > .lead { margin: 0 0 16px; color: var(--muted); font-size: .9rem; }
+
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .card { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+  .card h3 { margin: 0 0 8px; font-size: .95rem; }
+  .card .desc { margin: 0 0 10px; color: var(--muted); font-size: .82rem; }
+
+  label.fld { display: block; font-size: .78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea {
+    font: inherit; color: var(--text); background: var(--input-bg); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 10px; width: 100%;
+  }
+  input[type="number"] { font-variant-numeric: tabular-nums; }
+  input:focus, select:focus, textarea:focus { outline: 3px solid rgba(91, 140, 255, .25); outline-offset: 1px; border-color: var(--accent); }
+  .field { margin-bottom: 10px; }
+  .row { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+  .row > * { flex: 1 1 130px; }
+  .row > .shrink { flex: 0 0 auto; }
+
+  .btn {
+    font: inherit; font-size: .88rem; font-weight: 600; border-radius: 10px; padding: 9px 14px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surface-3); color: var(--text);
+    transition: transform .1s ease, background .12s ease;
+  }
+  .btn:hover { background: var(--accent-soft); }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible { outline: 3px solid rgba(91, 140, 255, .45); outline-offset: 2px; }
+  .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: #fff; box-shadow: 0 8px 20px rgba(91, 140, 255, .3); }
+  .btn.small { padding: 6px 10px; font-size: .82rem; }
+
+  .pw-box {
+    display: flex; align-items: center; gap: 10px; background: var(--input-bg); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+  }
+  .pw-value {
+    flex: 1 1 auto; min-width: 0; font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 1.25rem; letter-spacing: .02em; word-break: break-all; line-height: 1.35;
+  }
+  .meter { display: flex; gap: 4px; margin: 10px 0 6px; }
+  .meter i { flex: 1; height: 6px; border-radius: 999px; background: var(--surface-3); }
+  .meter[data-level="1"] i:nth-child(-n+1) { background: var(--fail); }
+  .meter[data-level="2"] i:nth-child(-n+2) { background: var(--warn); }
+  .meter[data-level="3"] i:nth-child(-n+3) { background: var(--ok); }
+  .meter[data-level="4"] i { background: var(--ok); }
+  .strength-text { margin: 0; font-size: .84rem; color: var(--muted); }
+  .strength-text b { color: var(--text); }
+  .checkbox-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin: 10px 0 0; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: .88rem; cursor: pointer; }
+  .check input { width: auto; accent-color: var(--accent); }
+  .range-row { display: flex; align-items: center; gap: 12px; }
+  .range-row input[type="range"] { flex: 1 1 auto; accent-color: var(--accent); padding: 0; background: transparent; border: 0; }
+  .range-row input[type="number"] { flex: 0 0 84px; width: 84px; }
+
+  .big-result { font-size: 1.55rem; font-weight: 700; letter-spacing: -.01em; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+  .sub-result { color: var(--muted); font-size: .86rem; margin: 2px 0 0; }
+  .result-line { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: .92rem; }
+  .result-line:last-child { border-bottom: 0; }
+  .result-line b { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); }
+  .hint { margin: 8px 0 0; font-size: .8rem; color: var(--muted); }
+  .hint.warn { color: var(--warn); }
+  .hint.ok { color: var(--ok); }
+  .hint.fail { color: var(--fail); }
+
+  .notes-area { min-height: 280px; resize: vertical; line-height: 1.55; font-size: .95rem; }
+  .notes-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+  .notes-bar .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  footer.foot { margin-top: 22px; color: var(--muted); font-size: .8rem; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px); opacity: 0;
+    background: #10162b; color: #fff; border: 1px solid rgba(255, 255, 255, .18); padding: 10px 18px;
+    border-radius: 999px; font-size: .88rem; pointer-events: none; transition: opacity .18s ease, transform .18s ease;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .5); z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 820px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) {
+    .app { padding: 16px 12px 40px; }
+    .panel { padding: 16px; }
+    .brand h1 { font-size: 1.2rem; }
+    .checkbox-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">КН</div>
+      <div>
+        <h1>Карманный набор</h1>
+        <p>Пароли, даты, конвертер единиц, проценты и НДС, заметки — в одном HTML-файле, без сети</p>
+      </div>
+    </div>
+    <button id="theme" class="theme-btn" type="button">Светлая тема</button>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Инструменты">
+    <button class="tab" role="tab" data-tab="passwords" aria-selected="true" aria-controls="panel-passwords" id="tab-passwords">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3m-3 0h3v3"/></svg>
+      Пароли
+    </button>
+    <button class="tab" role="tab" data-tab="dates" aria-selected="false" aria-controls="panel-dates" id="tab-dates">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+      Даты
+    </button>
+    <button class="tab" role="tab" data-tab="units" aria-selected="false" aria-controls="panel-units" id="tab-units">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m0 0-4-4m4 4-4 4M20 16H5m0 0 4 4m-4-4 4-4"/></svg>
+      Конвертер
+    </button>
+    <button class="tab" role="tab" data-tab="percent" aria-selected="false" aria-controls="panel-percent" id="tab-percent">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/><path d="M19 5 5 19"/></svg>
+      Проценты и НДС
+    </button>
+    <button class="tab" role="tab" data-tab="notes" aria-selected="false" aria-controls="panel-notes" id="tab-notes">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg>
+      Заметки
+    </button>
+  </nav>
+
+  <main>
+    <!-- ПАРОЛИ -->
+    <section id="panel-passwords" class="panel" role="tabpanel" aria-labelledby="tab-passwords">
+      <h2>Пароли</h2>
+      <p class="lead">Криптостойкий генератор: пароль создаётся в вашем браузере через <code>crypto.getRandomValues</code> и никуда не отправляется.</p>
+      <div class="pw-box">
+        <output id="pw-value" class="pw-value" aria-live="polite"></output>
+        <button type="button" id="pw-copy" class="btn primary small">Скопировать</button>
+      </div>
+      <div id="pw-meter" class="meter" data-level="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p id="pw-strength" class="strength-text"></p>
+
+      <div class="card" style="margin-top:14px">
+        <div class="field">
+          <label class="fld" for="pw-length-num">Длина пароля: <span id="pw-length-label">20</span></label>
+          <div class="range-row">
+            <input type="range" id="pw-length" min="8" max="64" value="20" aria-label="Длина пароля">
+            <input type="number" id="pw-length-num" min="8" max="64" value="20" inputmode="numeric" aria-label="Длина пароля, число">
+          </div>
+        </div>
+        <div class="checkbox-grid">
+          <label class="check"><input type="checkbox" id="pw-lower" checked> строчные буквы (a–z)</label>
+          <label class="check"><input type="checkbox" id="pw-upper" checked> прописные буквы (A–Z)</label>
+          <label class="check"><input type="checkbox" id="pw-digits" checked> цифры (0–9)</label>
+          <label class="check"><input type="checkbox" id="pw-symbols" checked> символы (!@#$%…)</label>
+          <label class="check"><input type="checkbox" id="pw-similar"> исключить похожие (0, O, 1, l, I)</label>
+        </div>
+        <p id="pw-hint" class="hint"></p>
+        <div class="row" style="margin-top:12px">
+          <button type="button" id="pw-refresh" class="btn primary">Сгенерировать ещё</button>
+        </div>
+      </div>
+      <p class="hint">Совет: для важных аккаунтов используйте пароль от 16 символов и храните его в менеджере паролей, а не в заметках.</p>
+    </section>
+
+    <!-- ДАТЫ -->
+    <section id="panel-dates" class="panel" role="tabpanel" aria-labelledby="tab-dates" hidden>
+      <h2>Даты и сроки</h2>
+      <p class="lead">Сколько дней между датами, какое число будет через N дней и сколько осталось до события. Расчёт по календарю, без сети.</p>
+      <div class="grid2">
+        <div class="card">
+          <h3>Сколько дней между датами</h3>
+          <div class="row">
+            <div><label class="fld" for="d1">Дата 1</label><input type="date" id="d1"></div>
+            <div><label class="fld" for="d2">Дата 2</label><input type="date" id="d2"></div>
+          </div>
+          <div id="diff-result" class="big-result">—</div>
+          <p id="diff-sub" class="sub-result"></p>
+        </div>
+
+        <div class="card">
+          <h3>Прибавить или вычесть дни</h3>
+          <div class="row">
+            <div><label class="fld" for="add-base">Дата</label><input type="date" id="add-base"></div>
+            <div><label class="fld" for="add-n">Дней</label><input type="number" id="add-n" value="30" inputmode="numeric"></div>
+            <div class="shrink"><label class="fld" for="add-sign">Операция</label>
+              <select id="add-sign"><option value="1">+ прибавить</option><option value="-1">− вычесть</option></select>
+            </div>
+          </div>
+          <div id="add-result" class="big-result">—</div>
+          <p id="add-sub" class="sub-result"></p>
+        </div>
+
+        <div class="card" style="grid-column: 1 / -1">
+          <h3>Сколько дней до даты или с даты</h3>
+          <div class="row">
+            <div><label class="fld" for="until-date">Дата события</label><input type="date" id="until-date"></div>
+          </div>
+          <div id="until-result" class="big-result">—</div>
+          <p id="until-sub" class="sub-result"></p>
+          <p class="hint">Рабочие дни считаются как дни с понедельника по пятницу, без учёта праздников и переносов.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- КОНВЕРТЕР -->
+    <section id="panel-units" class="panel" role="tabpanel" aria-labelledby="tab-units" hidden>
+      <h2>Конвертер единиц</h2>
+      <p class="lead">Длина, масса, площадь, объём, скорость, время, данные и температура. Меняйте любое поле — второе пересчитается само.</p>
+      <div class="card">
+        <div class="field" style="max-width:340px">
+          <label class="fld" for="unit-cat">Категория</label>
+          <select id="unit-cat"></select>
+        </div>
+        <div class="row" style="align-items:end">
+          <div>
+            <label class="fld" for="unit-from">Из</label>
+            <select id="unit-from"></select>
+          </div>
+          <div class="shrink">
+            <button type="button" id="unit-swap" class="btn" title="Поменять местами">⇄</button>
+          </div>
+          <div>
+            <label class="fld" for="unit-to">В</label>
+            <select id="unit-to"></select>
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div>
+            <label class="fld" for="unit-from-value">Значение</label>
+            <input type="number" id="unit-from-value" value="1" step="any" inputmode="decimal">
+          </div>
+          <div>
+            <label class="fld" for="unit-to-value">Результат</label>
+            <input type="number" id="unit-to-value" step="any" inputmode="decimal">
+          </div>
+        </div>
+        <p id="unit-hint" class="hint"></p>
+      </div>
+    </section>
+
+    <!-- ПРОЦЕНТЫ -->
+    <section id="panel-percent" class="panel" role="tabpanel" aria-labelledby="tab-percent" hidden>
+      <h2>Проценты и НДС</h2>
+      <p class="lead">Пять быстрых калькуляторов: проценты, скидка и НДС (ставки 22%, 10%, 5%, 7%).</p>
+      <div class="grid2">
+        <div class="card">
+          <h3>Сколько составляет X% от числа</h3>
+          <div class="row">
+            <div><label class="fld" for="p-of-pct">Процент, %</label><input type="number" id="p-of-pct" value="13" step="any" inputmode="decimal"></div>
+            <div><label class="fld" for="p-of-val">Число</label><input type="number" id="p-of-val" value="1500" step="any" inputmode="decimal"></div>
+          </div>
+          <div id="p-of-out" class="big-result">—</div>
+        </div>
+
+        <div class="card">
+          <h3>Сколько процентов составляет часть</h3>
+          <div class="row">
+            <div><label class="fld" for="p-part">Часть</label><input type="number" id="p-part" value="195" step="any" inputmode="decimal"></div>
+            <div><label class="fld" for="p-total">Целое</label><input type="number" id="p-total" value="1500" step="any" inputmode="decimal"></div>
+          </div>
+          <div id="p-part-out" class="big-result">—</div>
+        </div>
+
+        <div class="card">
+          <h3>Прибавить или вычесть процент</h3>
+          <div class="row">
+            <div><label class="fld" for="p-add-val">Число</label><input type="number" id="p-add-val" value="1000" step="any" inputmode="decimal"></div>
+            <div><label class="fld" for="p-add-pct">Процент, %</label><input type="number" id="p-add-pct" value="22" step="any" inputmode="decimal"></div>
+            <div class="shrink"><label class="fld" for="p-add-sign">Операция</label>
+              <select id="p-add-sign"><option value="1">+ прибавить</option><option value="-1">− вычесть</option></select>
+            </div>
+          </div>
+          <div id="p-add-out" class="big-result">—</div>
+          <p id="p-add-sub" class="sub-result"></p>
+        </div>
+
+        <div class="card">
+          <h3>Скидка</h3>
+          <div class="row">
+            <div><label class="fld" for="disc-price">Цена, ₽</label><input type="number" id="disc-price" value="2000" step="any" inputmode="decimal"></div>
+            <div><label class="fld" for="disc-pct">Скидка, %</label><input type="number" id="disc-pct" value="15" step="any" inputmode="decimal"></div>
+          </div>
+          <div id="disc-out" class="big-result">—</div>
+          <p id="disc-sub" class="sub-result"></p>
+        </div>
+
+        <div class="card" style="grid-column: 1 / -1">
+          <h3>НДС</h3>
+          <div class="row">
+            <div><label class="fld" for="vat-val">Сумма, ₽</label><input type="number" id="vat-val" value="1000" step="any" inputmode="decimal"></div>
+            <div><label class="fld" for="vat-rate">Ставка</label>
+              <select id="vat-rate">
+                <option value="22">22% — основная с 01.01.2026</option>
+                <option value="10">10% — льготная</option>
+                <option value="7">7% — УСН</option>
+                <option value="5">5% — УСН</option>
+              </select>
+            </div>
+            <div><label class="fld" for="vat-mode">Операция</label>
+              <select id="vat-mode">
+                <option value="add">Начислить НДС сверху</option>
+                <option value="extract">Выделить НДС из суммы</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:10px">
+            <div class="result-line"><span class="muted">Без НДС</span><b id="vat-net">—</b></div>
+            <div class="result-line"><span class="muted">НДС</span><b id="vat-tax">—</b></div>
+            <div class="result-line"><span class="muted">С НДС</span><b id="vat-gross">—</b></div>
+          </div>
+          <p class="hint">С 1 января 2026 года основная ставка НДС — 22% (Федеральный закон от 28.11.2025 № 425-ФЗ), льготная — 10%. Ставки 5% и 7% предусмотрены для упрощённой системы налогообложения. Проверяйте применимую ставку по своему виду деятельности.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЗАМЕТКИ -->
+    <section id="panel-notes" class="panel" role="tabpanel" aria-labelledby="tab-notes" hidden>
+      <h2>Заметки</h2>
+      <p class="lead">Текст сохраняется только в вашем браузере (localStorage) — на этом устройстве и без сети.</p>
+      <textarea id="notes-area" class="notes-area" placeholder="Пишите здесь: список дел, мысли, покупки…" spellcheck="true"></textarea>
+      <div class="notes-bar">
+        <span id="notes-status" class="hint">Пусто</span>
+        <div class="actions">
+          <button type="button" id="notes-download" class="btn small">Скачать .txt</button>
+          <button type="button" id="notes-clear" class="btn small">Очистить</button>
+        </div>
+      </div>
+      <p id="notes-count" class="hint"></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Карманный набор, версия <span id="version"></span> · один HTML-файл, ноль зависимостей</span>
+    <span>Данные не покидают ваш браузер: сетевых запросов нет.</span>
+  </footer>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script id="core">
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.KarmannyNabor = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var VERSION = '0.1.0';
+
+  // ---------- Пароли ----------
+  var CLASSES = {
+    lower: 'abcdefghijklmnopqrstuvwxyz',
+    upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    digits: '0123456789',
+    symbols: '!@#$%^&*()-_=+[]{};:,.?'
+  };
+  var SIMILAR = '0OoIl1|';
+
+  function classSet(name, excludeSimilar) {
+    var set = CLASSES[name] || '';
+    if (!excludeSimilar) return set;
+    return set.split('').filter(function (ch) { return SIMILAR.indexOf(ch) === -1; }).join('');
+  }
+
+  function poolFor(opts) {
+    opts = opts || {};
+    var pool = '';
+    ['lower', 'upper', 'digits', 'symbols'].forEach(function (k) {
+      if (opts[k]) pool += classSet(k, !!opts.excludeSimilar);
+    });
+    return pool;
+  }
+
+  function randomInt(max, cryptoObj) {
+    if (max <= 1) return 0;
+    var c = cryptoObj || (typeof crypto !== 'undefined' && crypto && crypto.getRandomValues ? crypto : null);
+    if (!c) throw new Error('Нет источника криптослучайных чисел (crypto.getRandomValues)');
+    var limit = Math.floor(0x100000000 / max) * max;
+    var buf = new Uint32Array(1);
+    for (;;) {
+      c.getRandomValues(buf);
+      if (buf[0] < limit) return buf[0] % max;
+    }
+  }
+
+  function generatePassword(opts, cryptoObj) {
+    opts = opts || {};
+    var length = Math.max(4, Math.min(128, Math.floor(Number(opts.length) || 16)));
+    var enabled = ['lower', 'upper', 'digits', 'symbols'].filter(function (k) { return opts[k]; });
+    if (!enabled.length) { enabled = ['lower', 'digits']; }
+    var pool = poolFor({ lower: enabled.indexOf('lower') !== -1, upper: enabled.indexOf('upper') !== -1, digits: enabled.indexOf('digits') !== -1, symbols: enabled.indexOf('symbols') !== -1, excludeSimilar: !!opts.excludeSimilar });
+    if (!pool) throw new Error('Пустой алфавит');
+    var chars = [];
+    var idx = 0;
+    while (idx < enabled.length && chars.length < length) {
+      var set = classSet(enabled[idx++], !!opts.excludeSimilar);
+      if (set) chars.push(set.charAt(randomInt(set.length, cryptoObj)));
+    }
+    while (chars.length < length) chars.push(pool.charAt(randomInt(pool.length, cryptoObj)));
+    for (var i = chars.length - 1; i > 0; i--) {
+      var j = randomInt(i + 1, cryptoObj);
+      var t = chars[i]; chars[i] = chars[j]; chars[j] = t;
+    }
+    return chars.join('');
+  }
+
+  function passwordEntropy(length, opts) {
+    var pool = poolFor(opts || {});
+    if (pool.length <= 1) return 0;
+    return length * Math.log2(pool.length);
+  }
+
+  function passwordStrength(bits) {
+    var level, label;
+    if (bits < 40) { level = 1; label = 'Слабый'; }
+    else if (bits < 60) { level = 2; label = 'Средний'; }
+    else if (bits < 80) { level = 3; label = 'Надёжный'; }
+    else { level = 4; label = 'Очень надёжный'; }
+    return { level: level, label: label };
+  }
+
+  // ---------- Даты ----------
+  var MS_DAY = 86400000;
+  var WEEKDAYS = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+
+  function parseISODate(value) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value === null || value === undefined ? '' : value).trim());
+    if (!m) return null;
+    var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    var dt = new Date(Date.UTC(y, mo - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+    return dt;
+  }
+
+  function toISODate(dt) {
+    function p(n) { return n < 10 ? '0' + n : String(n); }
+    return dt.getUTCFullYear() + '-' + p(dt.getUTCMonth() + 1) + '-' + p(dt.getUTCDate());
+  }
+
+  function todayISO() {
+    return toISODate(new Date());
+  }
+
+  function formatRuDate(value) {
+    var dt = parseISODate(value);
+    if (!dt) return '';
+    function p(n) { return n < 10 ? '0' + n : String(n); }
+    return p(dt.getUTCDate()) + '.' + p(dt.getUTCMonth() + 1) + '.' + dt.getUTCFullYear();
+  }
+
+  function weekdayOf(value) {
+    var dt = parseISODate(value);
+    if (!dt) return null;
+    return WEEKDAYS[dt.getUTCDay()];
+  }
+
+  function addDays(value, n) {
+    var dt = parseISODate(value);
+    var k = Number(n);
+    if (!dt || !isFinite(k)) return null;
+    dt.setUTCDate(dt.getUTCDate() + Math.round(k));
+    return toISODate(dt);
+  }
+
+  function diffDays(a, b) {
+    var da = parseISODate(a), db = parseISODate(b);
+    if (!da || !db) return null;
+    return Math.round((db.getTime() - da.getTime()) / MS_DAY);
+  }
+
+  // Рабочие дни (пн–пт) в интервале (a, b]; при b < a — отрицательное число.
+  function workdaysBetween(a, b) {
+    var da = parseISODate(a), db = parseISODate(b);
+    if (!da || !db) return null;
+    var sign = 1;
+    if (db < da) { var t = da; da = db; db = t; sign = -1; }
+    var count = 0;
+    var cur = new Date(da.getTime());
+    while (cur < db) {
+      cur.setUTCDate(cur.getUTCDate() + 1);
+      var wd = cur.getUTCDay();
+      if (wd !== 0 && wd !== 6) count++;
+    }
+    return sign * count;
+  }
+
+  // ---------- Единицы ----------
+  var UNITS = {
+    length: { name: 'Длина', items: [
+      { id: 'mm', name: 'миллиметр (мм)', factor: 0.001 },
+      { id: 'cm', name: 'сантиметр (см)', factor: 0.01 },
+      { id: 'm', name: 'метр (м)', factor: 1 },
+      { id: 'km', name: 'километр (км)', factor: 1000 },
+      { id: 'in', name: 'дюйм', factor: 0.0254 },
+      { id: 'ft', name: 'фут', factor: 0.3048 },
+      { id: 'mi', name: 'миля', factor: 1609.344 }
+    ] },
+    mass: { name: 'Масса', items: [
+      { id: 'mg', name: 'миллиграмм (мг)', factor: 0.000001 },
+      { id: 'g', name: 'грамм (г)', factor: 0.001 },
+      { id: 'kg', name: 'килограмм (кг)', factor: 1 },
+      { id: 't', name: 'тонна (т)', factor: 1000 },
+      { id: 'lb', name: 'фунт', factor: 0.45359237 },
+      { id: 'oz', name: 'унция', factor: 0.028349523125 }
+    ] },
+    area: { name: 'Площадь', items: [
+      { id: 'mm2', name: 'кв. миллиметр (мм²)', factor: 0.000001 },
+      { id: 'cm2', name: 'кв. сантиметр (см²)', factor: 0.0001 },
+      { id: 'm2', name: 'кв. метр (м²)', factor: 1 },
+      { id: 'sotka', name: 'сотка', factor: 100 },
+      { id: 'ha', name: 'гектар (га)', factor: 10000 },
+      { id: 'km2', name: 'кв. километр (км²)', factor: 1000000 },
+      { id: 'acre', name: 'акр', factor: 4046.8564224 }
+    ] },
+    volume: { name: 'Объём', items: [
+      { id: 'ml', name: 'миллилитр (мл)', factor: 0.001 },
+      { id: 'l', name: 'литр (л)', factor: 1 },
+      { id: 'm3', name: 'куб. метр (м³)', factor: 1000 },
+      { id: 'gal', name: 'галлон США', factor: 3.785411784 }
+    ] },
+    speed: { name: 'Скорость', items: [
+      { id: 'mps', name: 'метр в секунду (м/с)', factor: 1 },
+      { id: 'kmh', name: 'километр в час (км/ч)', factor: 0.2777777777777778 },
+      { id: 'mph', name: 'миля в час', factor: 0.44704 },
+      { id: 'knot', name: 'узел', factor: 0.5144444444444445 }
+    ] },
+    time: { name: 'Время', items: [
+      { id: 'ms', name: 'миллисекунда (мс)', factor: 0.001 },
+      { id: 's', name: 'секунда (с)', factor: 1 },
+      { id: 'min', name: 'минута (мин)', factor: 60 },
+      { id: 'h', name: 'час (ч)', factor: 3600 },
+      { id: 'day', name: 'сутки', factor: 86400 },
+      { id: 'week', name: 'неделя', factor: 604800 }
+    ] },
+    data: { name: 'Данные', items: [
+      { id: 'bit', name: 'бит', factor: 0.125 },
+      { id: 'byte', name: 'байт (Б)', factor: 1 },
+      { id: 'kb', name: 'килобайт (КБ, 1024 Б)', factor: 1024 },
+      { id: 'mb', name: 'мегабайт (МБ)', factor: 1048576 },
+      { id: 'gb', name: 'гигабайт (ГБ)', factor: 1073741824 },
+      { id: 'tb', name: 'терабайт (ТБ)', factor: 1099511627776 }
+    ] },
+    temperature: { name: 'Температура', items: [
+      { id: 'c', name: 'градус Цельсия (°C)' },
+      { id: 'f', name: 'градус Фаренгейта (°F)' },
+      { id: 'k', name: 'кельвин (K)' }
+    ] }
+  };
+
+  function findUnit(category, id) {
+    var cat = UNITS[category];
+    if (!cat) return null;
+    for (var i = 0; i < cat.items.length; i++) if (cat.items[i].id === id) return cat.items[i];
+    return null;
+  }
+
+  function convertUnits(category, fromId, toId, value) {
+    var cat = UNITS[category];
+    if (!cat) return NaN;
+    var num = Number(value);
+    if (!isFinite(num)) return NaN;
+    var from = findUnit(category, fromId);
+    var to = findUnit(category, toId);
+    if (!from || !to) return NaN;
+    if (category === 'temperature') {
+      var c;
+      if (fromId === 'c') c = num;
+      else if (fromId === 'f') c = (num - 32) * 5 / 9;
+      else c = num - 273.15;
+      if (toId === 'c') return c;
+      if (toId === 'f') return c * 9 / 5 + 32;
+      return c + 273.15;
+    }
+    return num * from.factor / to.factor;
+  }
+
+  // ---------- Проценты и НДС ----------
+  function percentOf(value, percent) { return value * percent / 100; }
+  function whatPercent(part, total) { return total === 0 ? NaN : part / total * 100; }
+  function addPercent(value, percent) { return value * (1 + percent / 100); }
+  function subPercent(value, percent) { return value * (1 - percent / 100); }
+  function vatAdd(amount, rate) { return amount * (1 + rate / 100); }
+  function vatExtract(amount, rate) {
+    var vat = amount * rate / (100 + rate);
+    return { net: amount - vat, vat: vat, gross: amount };
+  }
+  function discount(price, percent) { return price * (1 - percent / 100); }
+
+  function formatNumber(value, maxFrac) {
+    if (typeof value !== 'number' || !isFinite(value)) return '';
+    var frac = maxFrac === undefined ? 4 : maxFrac;
+    var factor = Math.pow(10, frac);
+    var rounded = Math.round(value * factor) / factor;
+    var s = rounded.toFixed(frac);
+    if (frac > 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    var neg = s.charAt(0) === '-';
+    if (neg) s = s.slice(1);
+    var parts = s.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
+    return (neg ? '-' : '') + parts.join(',');
+  }
+
+  function plural(n, one, few, many) {
+    var abs = Math.abs(n) % 100;
+    var d = abs % 10;
+    if (abs > 10 && abs < 20) return many;
+    if (d > 1 && d < 5) return few;
+    if (d === 1) return one;
+    return many;
+  }
+
+  return {
+    VERSION: VERSION,
+    CLASSES: CLASSES,
+    SIMILAR: SIMILAR,
+    UNITS: UNITS,
+    generatePassword: generatePassword,
+    passwordEntropy: passwordEntropy,
+    passwordStrength: passwordStrength,
+    poolFor: poolFor,
+    todayISO: todayISO,
+    parseISODate: parseISODate,
+    formatRuDate: formatRuDate,
+    weekdayOf: weekdayOf,
+    addDays: addDays,
+    diffDays: diffDays,
+    workdaysBetween: workdaysBetween,
+    convertUnits: convertUnits,
+    findUnit: findUnit,
+    percentOf: percentOf,
+    whatPercent: whatPercent,
+    addPercent: addPercent,
+    subPercent: subPercent,
+    vatAdd: vatAdd,
+    vatExtract: vatExtract,
+    discount: discount,
+    formatNumber: formatNumber,
+    plural: plural
+  };
+});
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var core = window.KarmannyNabor;
+  if (!core) return;
+
+  document.getElementById('version').textContent = core.VERSION;
+
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1700);
+  }
+
+  // ---------- Тема и вкладки ----------
+  var themeBtn = document.getElementById('theme');
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    themeBtn.textContent = theme === 'dark' ? 'Светлая тема' : 'Тёмная тема';
+  }
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem('kn-theme'); } catch (e) { savedTheme = null; }
+  if (!savedTheme) {
+    savedTheme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+  }
+  applyTheme(savedTheme);
+  themeBtn.addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('kn-theme', next); } catch (e) { /* без хранилища */ }
+  });
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function selectTab(name) {
+    tabs.forEach(function (t) {
+      var active = t.getAttribute('data-tab') === name;
+      t.setAttribute('aria-selected', active ? 'true' : 'false');
+      var panel = document.getElementById('panel-' + t.getAttribute('data-tab'));
+      if (panel) panel.hidden = !active;
+    });
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      var name = t.getAttribute('data-tab');
+      selectTab(name);
+      try { history.replaceState(null, '', '#' + name); } catch (e) { /* file:// может не разрешить */ }
+    });
+  });
+  (function initTab() {
+    var hash = (location.hash || '').replace(/^#/, '');
+    if (hash && document.getElementById('panel-' + hash)) selectTab(hash);
+  })();
+
+  function parseNum(v) {
+    if (typeof v === 'number') return v;
+    var s = String(v === null || v === undefined ? '' : v).trim().replace(/\u00A0/g, '').replace(/\s+/g, '').replace(',', '.');
+    if (s === '') return NaN;
+    return Number(s);
+  }
+  function $(id) { return document.getElementById(id); }
+
+  // ---------- Пароли ----------
+  var pwLengthRange = $('pw-length');
+  var pwLengthNum = $('pw-length-num');
+  var pwLengthLabel = $('pw-length-label');
+  var pwOptions = ['pw-lower', 'pw-upper', 'pw-digits', 'pw-symbols', 'pw-similar'].map($);
+  var pwHint = $('pw-hint');
+
+  function pwOpts() {
+    return {
+      length: Number(pwLengthNum.value) || 20,
+      lower: $('pw-lower').checked,
+      upper: $('pw-upper').checked,
+      digits: $('pw-digits').checked,
+      symbols: $('pw-symbols').checked,
+      excludeSimilar: $('pw-similar').checked
+    };
+  }
+  function syncLength(val) {
+    var n = Math.max(8, Math.min(64, Math.round(Number(val) || 20)));
+    pwLengthRange.value = n;
+    pwLengthNum.value = n;
+    pwLengthLabel.textContent = n;
+    return n;
+  }
+  function refreshPassword() {
+    var o = pwOpts();
+    if (!o.lower && !o.upper && !o.digits && !o.symbols) {
+      pwHint.className = 'hint fail';
+      pwHint.textContent = 'Выберите хотя бы один тип символов.';
+      return;
+    }
+    o.length = syncLength(o.length);
+    var pw = core.generatePassword(o);
+    $('pw-value').textContent = pw;
+    var bits = core.passwordEntropy(o.length, o);
+    var st = core.passwordStrength(bits);
+    $('pw-meter').setAttribute('data-level', String(st.level));
+    $('pw-strength').innerHTML = 'Надёжность: <b>' + st.label + '</b> · энтропия ≈ ' + Math.round(bits) + ' бит · алфавит ' + core.poolFor(o).length + ' символов';
+    pwHint.className = 'hint ok';
+    pwHint.textContent = 'Пароль создан локально в браузере.';
+  }
+  pwLengthRange.addEventListener('input', function () { syncLength(pwLengthRange.value); refreshPassword(); });
+  pwLengthNum.addEventListener('input', function () { syncLength(pwLengthNum.value); refreshPassword(); });
+  pwOptions.forEach(function (el) { el.addEventListener('change', refreshPassword); });
+  $('pw-refresh').addEventListener('click', refreshPassword);
+  $('pw-copy').addEventListener('click', function () {
+    var text = $('pw-value').textContent;
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('Пароль скопирован'); }, fallback);
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast('Пароль скопирован'); } catch (e) { toast('Не удалось скопировать'); }
+      ta.remove();
+    }
+  });
+
+  // ---------- Даты ----------
+  function updateDates() {
+    var d1 = $('d1').value, d2 = $('d2').value;
+    var diff = core.diffDays(d1, d2);
+    if (diff === null) {
+      $('diff-result').textContent = '—';
+      $('diff-sub').textContent = '';
+    } else {
+      var days = Math.abs(diff);
+      var weeks = Math.floor(days / 7);
+      var rem = days % 7;
+      var wd = Math.abs(core.workdaysBetween(d1, d2));
+      $('diff-result').textContent = days + ' ' + core.plural(days, 'день', 'дня', 'дней');
+      $('diff-sub').textContent = (days === 0 ? 'Это одна и та же дата.' : (weeks ? weeks + ' ' + core.plural(weeks, 'неделя', 'недели', 'недель') + (rem ? ' и ' + rem + ' ' + core.plural(rem, 'день', 'дня', 'дней') : '') : 'меньше недели') + '. Рабочих дней (пн–пт): ' + wd + '.') + (d1 ? ' ' + core.formatRuDate(d1) + ' — ' + core.weekdayOf(d1) + '.' : '') + (d2 ? ' ' + core.formatRuDate(d2) + ' — ' + core.weekdayOf(d2) + '.' : '');
+    }
+
+    var base = $('add-base').value;
+    var n = Math.round(parseNum($('add-n').value));
+    var sign = Number($('add-sign').value) || 1;
+    var res = (base && isFinite(n)) ? core.addDays(base, sign * n) : null;
+    if (!res) {
+      $('add-result').textContent = '—';
+      $('add-sub').textContent = '';
+    } else {
+      $('add-result').textContent = core.formatRuDate(res);
+      $('add-sub').textContent = core.weekdayOf(res) + ' · ' + core.formatRuDate(base) + (sign > 0 ? ' + ' : ' − ') + Math.abs(n) + ' ' + core.plural(Math.abs(n), 'день', 'дня', 'дней');
+    }
+
+    var until = $('until-date').value;
+    if (!until) {
+      $('until-result').textContent = '—';
+      $('until-sub').textContent = '';
+    } else {
+      var d = core.diffDays(core.todayISO(), until);
+      if (d === null) {
+        $('until-result').textContent = '—';
+        $('until-sub').textContent = '';
+      } else {
+        var ad = Math.abs(d);
+        if (d > 0) $('until-result').textContent = 'через ' + ad + ' ' + core.plural(ad, 'день', 'дня', 'дней');
+        else if (d < 0) $('until-result').textContent = ad + ' ' + core.plural(ad, 'день', 'дня', 'дней') + ' назад';
+        else $('until-result').textContent = 'сегодня';
+        $('until-sub').textContent = core.formatRuDate(until) + ' — ' + core.weekdayOf(until) + '.';
+      }
+    }
+  }
+  ['d1', 'd2', 'add-base', 'add-n', 'add-sign', 'until-date'].forEach(function (id) {
+    $(id).addEventListener('input', updateDates);
+    $(id).addEventListener('change', updateDates);
+  });
+  (function initDates() {
+    var t = core.todayISO();
+    $('d1').value = t;
+    $('d2').value = core.addDays(t, 30) || t;
+    $('add-base').value = t;
+    $('until-date').value = core.addDays(t, 30) || t;
+  })();
+
+  // ---------- Конвертер ----------
+  var unitCat = $('unit-cat'), unitFrom = $('unit-from'), unitTo = $('unit-to');
+  var unitFromValue = $('unit-from-value'), unitToValue = $('unit-to-value');
+  var unitHint = $('unit-hint');
+  var unitCategories = Object.keys(core.UNITS);
+
+  unitCategories.forEach(function (key) {
+    var o = document.createElement('option');
+    o.value = key;
+    o.textContent = core.UNITS[key].name;
+    unitCat.appendChild(o);
+  });
+
+  function fillUnitSelects() {
+    var cat = core.UNITS[unitCat.value];
+    unitFrom.textContent = '';
+    unitTo.textContent = '';
+    cat.items.forEach(function (u) {
+      var o1 = document.createElement('option');
+      o1.value = u.id; o1.textContent = u.name; unitFrom.appendChild(o1);
+      var o2 = document.createElement('option');
+      o2.value = u.id; o2.textContent = u.name; unitTo.appendChild(o2);
+    });
+    var fromIdx = Math.min(2, cat.items.length - 1);
+    var toIdx = 0;
+    unitFrom.value = cat.items[fromIdx].id;
+    unitTo.value = cat.items[toIdx].id;
+    if (cat.items.length === 3 && cat.name === 'Температура') { unitFrom.value = 'c'; unitTo.value = 'f'; }
+    updateUnits('from');
+  }
+
+  var convertLock = false;
+  function updateUnits(source) {
+    if (convertLock) return;
+    convertLock = true;
+    var cat = unitCat.value;
+    var fromId = unitFrom.value, toId = unitTo.value;
+    if (cat === 'temperature' && (fromId === toId)) {
+      unitHint.className = 'hint';
+      unitHint.textContent = 'Выберите разные единицы.';
+    } else {
+      unitHint.className = 'hint';
+      unitHint.textContent = 'Пересчёт без сети: точные коэффициенты зашиты в страницу.';
+    }
+    if (source === 'from') {
+      var val = parseNum(unitFromValue.value);
+      unitToValue.value = isFinite(val) ? core.formatNumber(core.convertUnits(cat, fromId, toId, val), 6) : '';
+    } else {
+      var val2 = parseNum(unitToValue.value);
+      unitFromValue.value = isFinite(val2) ? core.formatNumber(core.convertUnits(cat, toId, fromId, val2), 6) : '';
+    }
+    convertLock = false;
+  }
+  unitCat.addEventListener('change', fillUnitSelects);
+  unitFrom.addEventListener('change', function () { updateUnits('from'); });
+  unitTo.addEventListener('change', function () { updateUnits('from'); });
+  unitFromValue.addEventListener('input', function () { updateUnits('from'); });
+  unitToValue.addEventListener('input', function () { updateUnits('to'); });
+  $('unit-swap').addEventListener('click', function () {
+    var t = unitFrom.value; unitFrom.value = unitTo.value; unitTo.value = t;
+    var t2 = unitFromValue.value; unitFromValue.value = unitToValue.value; unitToValue.value = t2;
+    updateUnits('from');
+  });
+
+  // ---------- Проценты и НДС ----------
+  function updatePercent() {
+    var pct = parseNum($('p-of-pct').value), val = parseNum($('p-of-val').value);
+    $('p-of-out').textContent = (isFinite(pct) && isFinite(val)) ? core.formatNumber(core.percentOf(val, pct), 4) : '—';
+
+    var part = parseNum($('p-part').value), total = parseNum($('p-total').value);
+    var wp = (isFinite(part) && isFinite(total)) ? core.whatPercent(part, total) : NaN;
+    $('p-part-out').textContent = isFinite(wp) ? core.formatNumber(wp, 4) + ' %' : '—';
+
+    var base = parseNum($('p-add-val').value), addPct = parseNum($('p-add-pct').value);
+    var addSign = Number($('p-add-sign').value) || 1;
+    if (isFinite(base) && isFinite(addPct)) {
+      var out = addSign > 0 ? core.addPercent(base, addPct) : core.subPercent(base, addPct);
+      $('p-add-out').textContent = core.formatNumber(out, 4);
+      var delta = Math.abs(out - base);
+      $('p-add-sub').textContent = (addSign > 0 ? 'Прибавлено ' : 'Вычтено ') + core.formatNumber(delta, 4) + ' (' + core.formatNumber(addPct, 4) + ' %).';
+    } else {
+      $('p-add-out').textContent = '—';
+      $('p-add-sub').textContent = '';
+    }
+
+    var price = parseNum($('disc-price').value), disc = parseNum($('disc-pct').value);
+    if (isFinite(price) && isFinite(disc)) {
+      var finalPrice = core.discount(price, disc);
+      $('disc-out').textContent = core.formatNumber(finalPrice, 2) + ' ₽';
+      $('disc-sub').textContent = 'Экономия: ' + core.formatNumber(price - finalPrice, 2) + ' ₽.';
+    } else {
+      $('disc-out').textContent = '—';
+      $('disc-sub').textContent = '';
+    }
+
+    var vatVal = parseNum($('vat-val').value), rate = parseNum($('vat-rate').value), mode = $('vat-mode').value;
+    if (isFinite(vatVal) && isFinite(rate)) {
+      var net, tax, gross;
+      if (mode === 'add') {
+        gross = core.vatAdd(vatVal, rate);
+        net = vatVal;
+        tax = gross - net;
+      } else {
+        var ex = core.vatExtract(vatVal, rate);
+        net = ex.net; tax = ex.vat; gross = ex.gross;
+      }
+      $('vat-net').textContent = core.formatNumber(net, 2) + ' ₽';
+      $('vat-tax').textContent = core.formatNumber(tax, 2) + ' ₽';
+      $('vat-gross').textContent = core.formatNumber(gross, 2) + ' ₽';
+    } else {
+      $('vat-net').textContent = '—';
+      $('vat-tax').textContent = '—';
+      $('vat-gross').textContent = '—';
+    }
+  }
+  ['p-of-pct', 'p-of-val', 'p-part', 'p-total', 'p-add-val', 'p-add-pct', 'p-add-sign', 'disc-price', 'disc-pct', 'vat-val', 'vat-rate', 'vat-mode'].forEach(function (id) {
+    $(id).addEventListener('input', updatePercent);
+    $(id).addEventListener('change', updatePercent);
+  });
+
+  // ---------- Заметки ----------
+  var NOTES_KEY = 'karmanny-nabor-notes-v1';
+  var notesArea = $('notes-area');
+  var notesStatus = $('notes-status');
+  var notesCount = $('notes-count');
+  var saveTimer = null;
+
+  function updateNotesCount() {
+    var text = notesArea.value;
+    var chars = text.length;
+    var words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    var lines = text ? text.split(/\r?\n/).length : 0;
+    notesCount.textContent = 'Символов: ' + chars + ' · слов: ' + words + ' · строк: ' + lines;
+  }
+  function saveNotes() {
+    try {
+      localStorage.setItem(NOTES_KEY, notesArea.value);
+      var d = new Date();
+      function p(n) { return n < 10 ? '0' + n : String(n); }
+      notesStatus.className = 'hint ok';
+      notesStatus.textContent = 'Сохранено в ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ' (только в этом браузере)';
+    } catch (e) {
+      notesStatus.className = 'hint warn';
+      notesStatus.textContent = 'Не удалось сохранить: браузер не даёт доступ к localStorage.';
+    }
+  }
+  function loadNotes() {
+    try {
+      var v = localStorage.getItem(NOTES_KEY);
+      if (v !== null) notesArea.value = v;
+      notesStatus.className = 'hint';
+      notesStatus.textContent = v ? 'Загружено из этого браузера' : 'Пусто';
+    } catch (e) {
+      notesStatus.className = 'hint warn';
+      notesStatus.textContent = 'Хранилище недоступно — текст не сохранится после закрытия.';
+    }
+    updateNotesCount();
+  }
+  notesArea.addEventListener('input', function () {
+    updateNotesCount();
+    notesStatus.textContent = 'Сохранение…';
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNotes, 300);
+  });
+  $('notes-clear').addEventListener('click', function () {
+    if (notesArea.value && !window.confirm('Очистить заметку? Отменить это действие будет нельзя.')) return;
+    notesArea.value = '';
+    updateNotesCount();
+    saveNotes();
+    toast('Заметка очищена');
+  });
+  $('notes-download').addEventListener('click', function () {
+    var text = notesArea.value || '';
+    if (!text) { toast('Заметка пуста'); return; }
+    var blob = new Blob(['\uFEFF' + text], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'zapiska-' + core.todayISO() + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
+    toast('Файл сохранён');
+  });
+
+  // ---------- Старт ----------
+  fillUnitSelects();
+  updatePercent();
+  updateDates();
+  loadNotes();
+  refreshPassword();
+})();
+</script>
+</body>
+</html>
