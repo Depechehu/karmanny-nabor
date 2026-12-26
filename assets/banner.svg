@@ -1,121 +1,183 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="karmanny-nabor — карманный офлайн-набор: пароли, даты, конвертер единиц, проценты и НДС, заметки">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0a0e1a"/>
-      <stop offset="0.55" stop-color="#101532"/>
-      <stop offset="1" stop-color="#181233"/>
+      <stop offset="0" stop-color="#f1f5ff"/>
+      <stop offset="0.55" stop-color="#f7f3ff"/>
+      <stop offset="1" stop-color="#e9f7f1"/>
     </linearGradient>
-    <radialGradient id="glow1" cx="0.1" cy="0.05" r="0.55">
-      <stop offset="0" stop-color="#5b8cff" stop-opacity="0.32"/>
+    <radialGradient id="glowA" cx="0.08" cy="0.05" r="0.6">
+      <stop offset="0" stop-color="#5b8cff" stop-opacity="0.2"/>
       <stop offset="1" stop-color="#5b8cff" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="glow2" cx="0.88" cy="0.08" r="0.5">
-      <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.3"/>
+    <radialGradient id="glowB" cx="0.92" cy="0.1" r="0.55">
+      <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.16"/>
       <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="glowC" cx="0.68" cy="1" r="0.55">
+      <stop offset="0" stop-color="#34d399" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#34d399" stop-opacity="0"/>
+    </radialGradient>
     <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#7aa2ff"/>
-      <stop offset="0.55" stop-color="#c084fc"/>
-      <stop offset="1" stop-color="#34d399"/>
+      <stop offset="0" stop-color="#2547c4"/>
+      <stop offset="0.55" stop-color="#6b3fd4"/>
+      <stop offset="1" stop-color="#0b8f63"/>
     </linearGradient>
     <linearGradient id="logo" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#5b8cff"/>
       <stop offset="1" stop-color="#8b5cf6"/>
     </linearGradient>
-    <linearGradient id="sweepGrad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
-      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.14"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    <linearGradient id="pocket" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b8cff"/>
+      <stop offset="0.55" stop-color="#6f6cf7"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
     </linearGradient>
-    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1" fill="#ffffff" opacity="0.07"/>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#7b8cb3" opacity="0.28"/>
     </pattern>
-    <clipPath id="stripClip"><rect x="56" y="262" width="1088" height="40" rx="12"/></clipPath>
+    <clipPath id="pocketClip">
+      <path d="M700 166 Q915 238 1130 166 L1130 262 Q1130 292 1100 292 L730 292 Q700 292 700 262 Z"/>
+    </clipPath>
     <style>
-      .sweep { animation: sweep 6s linear infinite; }
-      .card { animation: float 5.5s ease-in-out infinite; }
-      .pulse { animation: pulse 2.4s ease-in-out infinite; }
-      .blink { animation: blink 1.1s steps(1) infinite; }
-      .seg1 { animation: seg 2.4s ease-in-out infinite; }
-      .seg2 { animation: seg 2.4s ease-in-out 0.15s infinite; }
-      .seg3 { animation: seg 2.4s ease-in-out 0.3s infinite; }
-      .seg4 { animation: seg 2.4s ease-in-out 0.45s infinite; }
-      .seg5 { animation: seg 2.4s ease-in-out 0.6s infinite; }
-      .chip1 { animation: chip 4s ease-in-out infinite; }
-      .chip2 { animation: chip 4s ease-in-out 0.4s infinite; }
-      .chip3 { animation: chip 4s ease-in-out 0.8s infinite; }
-      .chip4 { animation: chip 4s ease-in-out 1.2s infinite; }
-      @keyframes sweep { from { transform: translateX(0); } to { transform: translateX(1360px); } }
-      @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-      @keyframes pulse { 0%, 100% { opacity: 0.35; r: 4; } 50% { opacity: 1; r: 5.5; } }
-      @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-      @keyframes seg { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
-      @keyframes chip { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
-      @media (prefers-reduced-motion: reduce) { .sweep, .card, .pulse, .blink, .seg1, .seg2, .seg3, .seg4, .seg5, .chip1, .chip2, .chip3, .chip4 { animation: none; } }
+      .pulse { animation: pulse 2.2s ease-in-out infinite; }
+      .f1 { animation: float 5.2s ease-in-out infinite; }
+      .f2 { animation: float 5.2s ease-in-out 0.35s infinite; }
+      .f3 { animation: float 5.2s ease-in-out 0.7s infinite; }
+      .f4 { animation: float 5.2s ease-in-out 1.05s infinite; }
+      .f5 { animation: float 5.2s ease-in-out 1.4s infinite; }
+      .sweep { animation: sweep 5.6s linear infinite; }
+      .twinkle { animation: twinkle 3.6s ease-in-out infinite; }
+      .twinkle2 { animation: twinkle 3.6s ease-in-out 1.2s infinite; }
+      .twinkle3 { animation: twinkle 3.6s ease-in-out 2.1s infinite; }
+      @keyframes pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+      @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+      @keyframes sweep { from { transform: translateX(0); } to { transform: translateX(1600px); } }
+      @keyframes twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.9; } }
+      @media (prefers-reduced-motion: reduce) { .pulse, .f1, .f2, .f3, .f4, .f5, .sweep, .twinkle, .twinkle2, .twinkle3 { animation: none; } }
     </style>
   </defs>
 
+  <!-- фон -->
   <rect width="1200" height="320" rx="24" fill="url(#bg)"/>
   <rect width="1200" height="320" rx="24" fill="url(#dots)"/>
-  <rect width="1200" height="320" rx="24" fill="url(#glow1)"/>
-  <rect width="1200" height="320" rx="24" fill="url(#glow2)"/>
-  <rect x="0.5" y="0.5" width="1199" height="319" rx="23.5" fill="none" stroke="#2a3554" stroke-opacity="0.7"/>
+  <rect width="1200" height="320" rx="24" fill="url(#glowA)"/>
+  <rect width="1200" height="320" rx="24" fill="url(#glowB)"/>
+  <rect width="1200" height="320" rx="24" fill="url(#glowC)"/>
+  <rect x="0.5" y="0.5" width="1199" height="319" rx="23.5" fill="none" stroke="#d3dcf2"/>
 
-  <!-- левая часть: плашка, логотип, название и суть -->
-  <rect x="56" y="44" width="404" height="30" rx="15" fill="#131c33" stroke="#2e3b60"/>
-  <circle class="pulse" cx="74" cy="59" r="4.5" fill="#34d399"/>
-  <text x="88" y="64" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" font-weight="600" letter-spacing="1.6" fill="#a9b8d8">ОФЛАЙН · ОДИН ФАЙЛ · БЕЗ СЕТИ</text>
+  <!-- искры -->
+  <path class="twinkle" d="M648 44l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z" fill="#5b8cff" opacity="0.7"/>
+  <path class="twinkle2" d="M1150 40l2 5.2 5.2 2-5.2 2-2 5.2-2-5.2-5.2-2 5.2-2z" fill="#8b5cf6" opacity="0.7"/>
+  <path class="twinkle3" d="M672 272l2 5.2 5.2 2-5.2 2-2 5.2-2-5.2-5.2-2 5.2-2z" fill="#34d399" opacity="0.7"/>
 
-  <rect x="56" y="92" width="56" height="56" rx="16" fill="url(#logo)"/>
-  <text x="84" y="128" text-anchor="middle" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="21" font-weight="800" fill="#ffffff">КН</text>
+  <!-- левая часть -->
+  <rect x="56" y="38" width="334" height="32" rx="16" fill="#ffffff" stroke="#d6def3"/>
+  <circle class="pulse" cx="74" cy="54" r="4.5" fill="#10b981"/>
+  <text x="88" y="58.5" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.5" fill="#46567a">ОФЛАЙН · ОДИН ФАЙЛ · БЕЗ СЕТИ</text>
 
-  <text x="130" y="142" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="60" font-weight="800" letter-spacing="-1.5" fill="url(#title)">karmanny-nabor</text>
-  <text x="58" y="184" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="18" font-weight="600" fill="#dbe4ff">Пароли · даты · конвертер единиц · проценты и НДС · заметки</text>
-  <text x="58" y="216" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="15.5" fill="#8d9cbd">Открыл файл — и всё работает. Один HTML-файл, без установки и без сети.</text>
+  <rect x="56" y="90" width="56" height="56" rx="16" fill="url(#logo)"/>
+  <text x="84" y="126" text-anchor="middle" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="21" font-weight="800" fill="#ffffff">КН</text>
 
-  <!-- правая часть: карточка генератора паролей -->
-  <g class="card">
-    <rect x="748" y="46" width="396" height="188" rx="20" fill="#0e1528" stroke="#2a3554"/>
-    <rect x="748" y="46" width="396" height="188" rx="20" fill="url(#glow2)" opacity="0.55"/>
-    <text x="772" y="80" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.2" fill="#8d9cbd">ПАРОЛИ</text>
-    <text x="1120" y="80" text-anchor="end" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" fill="#5b6b8f">локально</text>
+  <text x="126" y="134" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="52" font-weight="800" letter-spacing="-1" fill="url(#title)">Карманный набор</text>
+  <text x="58" y="178" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="17" font-weight="600" fill="#33415f">Пароли · даты · конвертер единиц · проценты и НДС · заметки</text>
+  <text x="58" y="207" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="14.5" fill="#64708c">Открыл файл — и всё работает. Один HTML-файл, без установки и без сети.</text>
 
-    <rect x="772" y="94" width="348" height="40" rx="10" fill="#111a30" stroke="#22304f"/>
-    <text x="786" y="120" font-family="ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="16" fill="#dbe4ff">xK7#pQ2!vR9$mN4@</text>
-    <rect class="blink" x="946" y="104" width="2.5" height="20" rx="1" fill="#7aa2ff"/>
-    <rect x="1089" y="107" width="13" height="15" rx="3" fill="none" stroke="#8d9cbd" stroke-width="1.6"/>
-    <path d="M1085 118v-12.5a2.5 2.5 0 0 1 2.5-2.5h11" fill="none" stroke="#8d9cbd" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- чипы -->
+  <g font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#46567a" text-anchor="middle">
+    <rect x="56" y="230" width="62" height="30" rx="15" fill="#ffffff" stroke="#d6def3"/>
+    <text x="87" y="250">Пароли</text>
+    <rect x="126" y="230" width="50" height="30" rx="15" fill="#ffffff" stroke="#d6def3"/>
+    <text x="151" y="250">Даты</text>
+    <rect x="184" y="230" width="84" height="30" rx="15" fill="#ffffff" stroke="#d6def3"/>
+    <text x="226" y="250">Конвертер</text>
+    <rect x="276" y="230" width="118" height="30" rx="15" fill="#ffffff" stroke="#d6def3"/>
+    <text x="335" y="250">Проценты и НДС</text>
+    <rect x="402" y="230" width="68" height="30" rx="15" fill="#ffffff" stroke="#d6def3"/>
+    <text x="436" y="250">Заметки</text>
+  </g>
 
-    <rect class="seg1" x="772" y="148" width="64" height="6" rx="3" fill="#34d399"/>
-    <rect class="seg2" x="843" y="148" width="64" height="6" rx="3" fill="#34d399"/>
-    <rect class="seg3" x="914" y="148" width="64" height="6" rx="3" fill="#34d399"/>
-    <rect class="seg4" x="985" y="148" width="64" height="6" rx="3" fill="#34d399"/>
-    <rect class="seg5" x="1056" y="148" width="64" height="6" rx="3" fill="#34d399"/>
+  <!-- карман с карточками -->
+  <path d="M700 166 Q915 238 1130 166 L1130 262 Q1130 292 1100 292 L730 292 Q700 292 700 262 Z" transform="translate(0,6)" fill="#2a3a6a" opacity="0.14"/>
 
-    <text x="772" y="176" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" fill="#8d9cbd">16 символов · энтропия 104 бита · надёжно</text>
-
-    <g class="chip1">
-      <rect x="772" y="194" width="58" height="26" rx="8" fill="#131c33" stroke="#2e3b60"/>
-      <text x="801" y="212" text-anchor="middle" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#a9b8d8">Даты</text>
-    </g>
-    <g class="chip2">
-      <rect x="838" y="194" width="86" height="26" rx="8" fill="#131c33" stroke="#2e3b60"/>
-      <text x="881" y="212" text-anchor="middle" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#a9b8d8">Конвертер</text>
-    </g>
-    <g class="chip3">
-      <rect x="932" y="194" width="76" height="26" rx="8" fill="#131c33" stroke="#2e3b60"/>
-      <text x="970" y="212" text-anchor="middle" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#a9b8d8">НДС 22%</text>
-    </g>
-    <g class="chip4">
-      <rect x="1016" y="194" width="76" height="26" rx="8" fill="#131c33" stroke="#2e3b60"/>
-      <text x="1054" y="212" text-anchor="middle" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#a9b8d8">Заметки</text>
+  <!-- карточка 1: Пароли -->
+  <g transform="translate(0,-4)">
+    <g class="f1">
+      <rect x="710" y="52" width="74" height="176" rx="12" fill="#ffffff" stroke="#d9e1f4"/>
+      <circle cx="747" cy="88" r="17" fill="#e6edff"/>
+      <g fill="none" stroke="#2f5bd3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="740.5" y="86.5" width="13" height="10" rx="2.5"/>
+        <path d="M743.5 86.5v-3a3.5 3.5 0 0 1 7 0v3"/>
+      </g>
+      <circle cx="747" cy="91.5" r="1.4" fill="#2f5bd3"/>
+      <text x="747" y="126" text-anchor="middle" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#263350">Пароли</text>
     </g>
   </g>
 
-  <!-- нижняя строка -->
-  <g clip-path="url(#stripClip)">
-    <rect x="56" y="262" width="1088" height="40" rx="12" fill="#070b16" opacity="0.85"/>
-    <text x="76" y="288" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="15.5" font-weight="600" letter-spacing="0.4" fill="#8fa0c4">пароли · даты · рабочие дни · конвертер единиц · температура · проценты · НДС 22% · заметки · тёмная и светлая темы</text>
-    <rect class="sweep" x="-220" y="262" width="220" height="40" fill="url(#sweepGrad)"/>
+  <!-- карточка 2: Даты -->
+  <g transform="translate(0,-10)">
+    <g class="f2">
+      <rect x="794" y="52" width="74" height="176" rx="12" fill="#ffffff" stroke="#d9e1f4"/>
+      <circle cx="831" cy="88" r="17" fill="#f0e9ff"/>
+      <g fill="none" stroke="#6b3fd4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="824.5" y="82.5" width="13" height="12" rx="2.5"/>
+        <path d="M824.5 86.5h13"/>
+        <path d="M827.5 79.5v3.5M834.5 79.5v3.5"/>
+      </g>
+      <text x="831" y="126" text-anchor="middle" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#263350">Даты</text>
+    </g>
+  </g>
+
+  <!-- карточка 3: Конвертер -->
+  <g transform="translate(0,-14)">
+    <g class="f3">
+      <rect x="878" y="52" width="74" height="176" rx="12" fill="#ffffff" stroke="#d9e1f4"/>
+      <circle cx="915" cy="88" r="17" fill="#e0f4ff"/>
+      <g fill="none" stroke="#0b7fb8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M907 84.5h16"/>
+        <path d="M919.8 81.2l3.2 3.3-3.2 3.3"/>
+        <path d="M923 92h-16"/>
+        <path d="M910.2 88.7L907 92l3.2 3.3"/>
+      </g>
+      <text x="915" y="126" text-anchor="middle" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="700" fill="#263350">Конвертер</text>
+    </g>
+  </g>
+
+  <!-- карточка 4: НДС -->
+  <g transform="translate(0,-10)">
+    <g class="f4">
+      <rect x="962" y="52" width="74" height="176" rx="12" fill="#ffffff" stroke="#d9e1f4"/>
+      <circle cx="999" cy="88" r="17" fill="#fff1d6"/>
+      <g fill="none" stroke="#b45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="995" cy="84" r="2.4"/>
+        <circle cx="1003" cy="92" r="2.4"/>
+        <path d="M1004.2 82.8l-10.4 10.4"/>
+      </g>
+      <text x="999" y="126" text-anchor="middle" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#263350">НДС</text>
+    </g>
+  </g>
+
+  <!-- карточка 5: Заметки -->
+  <g transform="translate(0,-4)">
+    <g class="f5">
+      <rect x="1046" y="52" width="74" height="176" rx="12" fill="#ffffff" stroke="#d9e1f4"/>
+      <circle cx="1083" cy="88" r="17" fill="#e0f7ee"/>
+      <g fill="none" stroke="#0a8f63" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="1076.5" y="81.5" width="13" height="14" rx="2.5"/>
+        <path d="M1080 85.5h6M1080 89h6M1080 92.5h3.5"/>
+      </g>
+      <text x="1083" y="126" text-anchor="middle" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#263350">Заметки</text>
+    </g>
+  </g>
+
+  <!-- передняя часть кармана -->
+  <path d="M700 166 Q915 238 1130 166 L1130 262 Q1130 292 1100 292 L730 292 Q700 292 700 262 Z" fill="url(#pocket)"/>
+  <path d="M700 166 Q915 238 1130 166" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="2"/>
+  <path d="M714 182 Q915 246 1116 182 L1116 258 Q1116 278 1096 278 L734 278 Q714 278 714 258 Z" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.6" stroke-dasharray="5 6" stroke-linecap="round"/>
+  <text x="915" y="256" text-anchor="middle" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="0.3" fill="#ffffff" opacity="0.95">один HTML-файл · ноль зависимостей · без сети</text>
+
+  <!-- блик по карману -->
+  <g clip-path="url(#pocketClip)">
+    <g transform="skewX(-18)">
+      <rect class="sweep" x="-260" y="120" width="150" height="220" fill="#ffffff" opacity="0.2"/>
+    </g>
   </g>
 </svg>
